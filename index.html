@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jincook - Authentic Korean Soul Food</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- bool-theme-bridge: live theme preview from the Bool editor; inert outside the editor preview. Leave in place. -->
+<script>
+  (function () {
+    if (window.parent === window) return; // only active inside the editor preview iframe
+    var applied = [];
+    var links = {};
+    window.addEventListener("message", function (e) {
+      var d = e && e.data;
+      if (!d || d.source !== "bool-theme") return;
+      var root = document.documentElement;
+      if (d.reset) {
+        applied.forEach(function (n) { root.style.removeProperty(n); });
+        applied = [];
+        return;
+      }
+      if (d.tokens) {
+        Object.keys(d.tokens).forEach(function (n) {
+          root.style.setProperty(n, d.tokens[n]);
+          if (applied.indexOf(n) === -1) applied.push(n);
+        });
+      }
+      if (d.fontImports) {
+        d.fontImports.forEach(function (u) {
+          if (links[u]) return;
+          var l = document.createElement("link");
+          l.rel = "stylesheet";
+          l.href = u;
+          links[u] = l;
+          document.head.appendChild(l);
+        });
+      }
+    });
+  })();
+</script>
+    <!-- bool-runtime-error-bridge: surfaces runtime errors to the Bool editor; inert outside the editor preview. Leave in place. -->
+<script>
+  (function () {
+    if (window.parent === window) return; // only active inside the editor preview iframe
+    function report(message, stack) {
+      try {
+        window.parent.postMessage(
+          { source: "bool-runtime-error", message: String(message), stack: stack ? String(stack) : null },
+          "*"
+        );
+      } catch (e) {}
+    }
+    window.addEventListener("error", function (e) {
+      // Only real JS exceptions — e.error is absent for resource-load failures
+      // (a missing image/script), which we don't want to surface as "issues".
+      if (!e || !e.error) return;
+      report(e.error.message || e.message || "Script error", e.error.stack || null);
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      var r = e && e.reason;
+      if (r === undefined || r === null) return;
+      // A rejection reason can be anything — an Error, a string, or a plain
+      // object. Prefer .message; for non-Errors, JSON so we don't hand the
+      // agent a useless "[object Object]".
+      var msg = (r && r.message) || (typeof r === "object" ? null : r);
+      if (!msg) {
+        try { msg = JSON.stringify(r); } catch (e2) { msg = String(r); }
+      }
+      report(msg || "Unhandled promise rejection", (r && r.stack) || null);
+    });
+    // Compile / HMR errors (a typo, a bad import — the most common way a manual
+    // edit breaks the app) DON'T reach window.onerror: Vite catches them over
+    // its HMR socket and renders a <vite-error-overlay> element. Watch for that
+    // overlay and report its message so they surface the same prompt.
+    function reportOverlay(node) {
+      var text = "";
+      try {
+        var root = node.shadowRoot || node;
+        var el =
+          (root.querySelector && root.querySelector(".message-body")) ||
+          (root.querySelector && root.querySelector(".message"));
+        text = ((el && el.textContent) || node.textContent || "").trim();
+      } catch (e3) {}
+      report(text || "Your app has a build error.", null);
+    }
+    function isOverlay(n) {
+      return (
+        n && n.nodeName && n.nodeName.toLowerCase() === "vite-error-overlay"
+      );
+    }
+    // An overlay already on the page (error happened before this ran).
+    try {
+      var existing =
+        document.querySelector && document.querySelector("vite-error-overlay");
+      if (existing) reportOverlay(existing);
+    } catch (e4) {}
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes || [];
+          for (var j = 0; j < added.length; j++) {
+            if (isOverlay(added[j])) reportOverlay(added[j]);
+          }
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e5) {}
+  })();
+</script>
+  </body>
+</html>
